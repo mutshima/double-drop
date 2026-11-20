@@ -9,7 +9,7 @@
        App Analytics > Sources > Campaigns counts page views and installs per campaign.
      Each visit sends one anonymous PostHog event, social_link_click {campaign, os}: no cookie, nothing stored on
        the phone, a random id per click. -->
-<h1>Double Drop</h1><p class="muted">A merge puzzle for iPhone and Android.</p>
+<h1>Double Drop</h1><p class="muted">A merge puzzle where you see every block that's coming.</p>
 <p id="msg">Opening the store…</p>
 <p><a id="ios" class="card" style="display:inline-block;margin-right:12px" href="#">Download on the App Store</a>
 <a id="android" class="card" style="display:inline-block" href="#">Get it on Google Play</a></p>
@@ -17,6 +17,7 @@
 (function () {
   var TOKEN = 'phc_noyrLTSMDEvN3Wsit2htwWNiMRKURztukB4qBj3aEYob', HOST = 'https://eu.i.posthog.com';
   var PT = '';                                  // App Store Connect provider token
+  var IOS_LIVE = false;                         // the iPhone version isn't out yet: iPhone visitors get a 'soon' note, not the App Store
   var m = /[?&]c=([A-Za-z0-9_-]{1,40})/.exec(location.search);
   var c = (m ? m[1] : (document.body.getAttribute('data-c') || 'bio')).toLowerCase();
   var ua = navigator.userAgent || '';
@@ -29,6 +30,7 @@
     '#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
   var appstore = 'https://apps.apple.com/app/apple-store/id6821620759?' + (PT ? 'pt=' + PT + '&' : '') + 'ct=' + c + '&mt=8';
   document.getElementById('ios').href = appstore;
+  if (!IOS_LIVE) document.getElementById('ios').style.display = 'none';
   document.getElementById('android').href = play;
   var os = ios ? 'ios' : android ? 'android' : 'other';
   var id = 'link-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -37,9 +39,11 @@
   var sent = false;
   try { sent = navigator.sendBeacon(HOST + '/i/v0/e/', new Blob([body], { type: 'text/plain' })); } catch (e) {}
   if (!sent) { try { fetch(HOST + '/i/v0/e/', { method: 'POST', body: body, keepalive: true, mode: 'no-cors' }); } catch (e) {} }
-  if (ios) location.replace(appstore);
+  var msg = document.getElementById('msg');
+  if (ios && IOS_LIVE) location.replace(appstore);
+  else if (ios) msg.innerHTML = '<b>Double Drop is coming to iPhone soon.</b><br>It\'s free on Android now. Follow us to hear when it\'s out on the App Store.';
   else if (android) location.replace(/Instagram|FBAN|FBAV|musical_ly|TikTok|Bytedance/i.test(ua) ? playIntent : play);
-  else document.getElementById('msg').textContent = 'Double Drop is on iPhone and Android:';
+  else msg.textContent = IOS_LIVE ? 'Double Drop is on iPhone and Android:' : 'Double Drop is free on Android (iPhone soon):';
 })();
 </script>
 </main></body></html>
